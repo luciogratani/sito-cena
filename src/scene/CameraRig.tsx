@@ -8,6 +8,7 @@ import {
   CAM_GUESTS,
   CAM_INTRO_DAMP,
   CAM_INTRO_START,
+  CAM_PULLBACK,
 } from '../experience/config'
 import type { CamMode } from '../experience/types'
 import { shakeOffset } from './shake'
@@ -36,27 +37,31 @@ export function CameraRig({ mode, intro }: { mode: CamMode; intro: boolean }) {
     if (mode === 'guests') {
       _target.set(...CAM_GUESTS.target)
       const ang = t * CAM_GUESTS.speed
+      const radius = CAM_GUESTS.radius * CAM_PULLBACK
       _pos.set(
-        CAM_GUESTS.target[0] + Math.sin(ang) * CAM_GUESTS.radius,
+        CAM_GUESTS.target[0] + Math.sin(ang) * radius,
         CAM_GUESTS.height,
-        CAM_GUESTS.target[2] + Math.cos(ang) * CAM_GUESTS.radius,
+        CAM_GUESTS.target[2] + Math.cos(ang) * radius,
       )
       fov = CAM_GUESTS.fov
     } else if (mode === 'dance') {
       const k = (Math.sin(t * CAM_DANCE.speed) + 1) / 2
       _pos.set(...CAM_DANCE.posA).lerp(_b.set(...CAM_DANCE.posB), k)
       _target.set(...CAM_DANCE.target)
+      // Allontana la camera dal target mantenendo la direzione.
+      _pos.sub(_target).multiplyScalar(CAM_PULLBACK).add(_target)
       fov = CAM_DANCE.fov
     } else {
       _target.set(...CAM_FACE.target)
-      const dx = CAM_FACE.pos[0] - CAM_FACE.target[0]
-      const dz = CAM_FACE.pos[2] - CAM_FACE.target[2]
+      const dx = (CAM_FACE.pos[0] - CAM_FACE.target[0]) * CAM_PULLBACK
+      const dy = (CAM_FACE.pos[1] - CAM_FACE.target[1]) * CAM_PULLBACK
+      const dz = (CAM_FACE.pos[2] - CAM_FACE.target[2]) * CAM_PULLBACK
       const a = Math.sin(t * CAM_FACE.speed) * CAM_FACE.orbit
       const cos = Math.cos(a)
       const sin = Math.sin(a)
       _pos.set(
         CAM_FACE.target[0] + dx * cos + dz * sin,
-        CAM_FACE.pos[1] + Math.sin(t * CAM_FACE.speed * 0.8) * CAM_FACE.tilt,
+        CAM_FACE.target[1] + dy + Math.sin(t * CAM_FACE.speed * 0.8) * CAM_FACE.tilt,
         CAM_FACE.target[2] - dx * sin + dz * cos,
       )
       fov = CAM_FACE.fov

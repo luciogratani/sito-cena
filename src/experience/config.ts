@@ -60,6 +60,13 @@ export const CAM_GUESTS = {
   fov: 34,
 }
 
+/**
+ * Allontanamento globale della camera su tutte le pose (mobile-first:
+ * in verticale il soggetto risulta più vicino). 1 = invariato, >1 = più
+ * lontano. Applicato a face, dance e guests.
+ */
+export const CAM_PULLBACK = 1.18
+
 /** Reattività delle transizioni di camera (più alto = più rapido) */
 export const CAM_DAMP = 2.4
 

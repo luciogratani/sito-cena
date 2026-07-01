@@ -11,11 +11,21 @@ import type { Phase } from './experience/types'
 import { useGuests } from './lib/useGuests'
 import type { Guest } from './lib/guests'
 import { SHAKE_NORMAL, triggerShake } from './scene/shake'
+import { icsDataUri, googleCalUrl, type CalEvent } from './lib/calendar'
 
 // ── Dettagli della cena (modifica pure) ──────────────────────
 const EVENT = {
   when: 'Domenica · ore 20:00',
   where: 'Casa mia — Via Luna e Sole 130',
+}
+
+// Dati per "aggiungi al calendario" — testo pulito, niente volgarità.
+const CAL: CalEvent = {
+  title: 'Cena tra amici 🍝',
+  start: '2026-07-05T20:00:00',
+  end: '2026-07-05T23:00:00',
+  location: 'Via Luna e Sole 130',
+  details: 'Ci vediamo per cena! Porta la fame.',
 }
 
 export default function App() {
@@ -238,7 +248,7 @@ export default function App() {
                   variant="ghost"
                   className="flex-1"
                 >
-                  Naa, passo 🖕
+                  Na, passo 🖕
                 </Button>
               </div>
             </Card>
@@ -257,6 +267,21 @@ export default function App() {
                     <p>🗓️ {EVENT.when}</p>
                     <p>📍 {EVENT.where}</p>
                   </div>
+                  <a
+                    href={icsDataUri(CAL)}
+                    download="cena.ics"
+                    className="pointer-events-auto mt-3 block rounded-full bg-sky-500 py-3 text-center font-semibold text-white shadow-lg shadow-sky-500/30 transition active:scale-95 hover:bg-sky-600"
+                  >
+                    📅 Aggiungi al calendario
+                  </a>
+                  <a
+                    href={googleCalUrl(CAL)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="pointer-events-auto mt-2 block text-center text-sm font-medium text-sky-500 hover:text-sky-600"
+                  >
+                    …o su Google Calendar
+                  </a>
                 </>
               ) : (
                 <>
