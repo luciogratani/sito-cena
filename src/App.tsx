@@ -45,6 +45,9 @@ export default function App() {
     kind: 'red',
   })
   const doFlash = (kind: FlashKind) => setFlash((f) => ({ n: f.n + 1, kind }))
+  // Blocco anti doppio-tap sulla risposta (ref = guardia immediata).
+  const lockedRef = useRef(false)
+  const [locked, setLocked] = useState(false)
 
   // ── Modalità dev camera (OrbitControls + HUD) ──
   const [dev, setDev] = useState(
@@ -90,6 +93,9 @@ export default function App() {
   }
 
   const reply = (free: boolean) => {
+    if (lockedRef.current) return // già risposto: ignora tap successivi
+    lockedRef.current = true
+    setLocked(true)
     setAnswer(free)
     add(name.trim(), free)
     if (free) {
@@ -105,6 +111,8 @@ export default function App() {
 
   const restart = () => {
     triggerShake(SHAKE_NORMAL.intensity, SHAKE_NORMAL.duration)
+    lockedRef.current = false
+    setLocked(false)
     setName('')
     setAnswer(null)
     setPhase('intro')
@@ -240,12 +248,17 @@ export default function App() {
                 Dimmi un po’, sei libero domenica a cena?
               </h1>
               <div className="flex gap-3">
-                <Button onClick={() => reply(true)} className="flex-1">
+                <Button
+                  onClick={() => reply(true)}
+                  disabled={locked}
+                  className="flex-1"
+                >
                   Cazzo sì! 🙌
                 </Button>
                 <Button
                   onClick={() => reply(false)}
                   variant="ghost"
+                  disabled={locked}
                   className="flex-1"
                 >
                   Na, passo 🖕
@@ -390,7 +403,7 @@ function Button({
   variant?: 'solid' | 'ghost'
 }) {
   const base =
-    'pointer-events-auto rounded-full px-5 py-3 font-semibold transition active:scale-95'
+    'pointer-events-auto rounded-full px-5 py-3 font-semibold transition active:scale-95 disabled:opacity-50 disabled:active:scale-100'
   const styles =
     variant === 'solid'
       ? 'bg-sky-500 text-white shadow-lg shadow-sky-500/30 hover:bg-sky-600'
